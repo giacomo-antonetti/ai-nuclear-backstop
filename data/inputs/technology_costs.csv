@@ -1,0 +1,6 @@
+technology,capex_usd_per_kw,fixed_om_usd_per_kw_yr,variable_om_usd_per_mwh,fuel_usd_per_mwh,capacity_factor,build_years,life_years,firm,source
+Nuclear restart,1916,130.0,2.67,6.5,0.93,3,20,yes,"Capex: ~$1.6bn for 835 MW (Constellation, Crane restart); O&M and fuel assumed close to existing fleet"
+New large nuclear,7777,136.91,2.67,6.5,0.93,6,40,yes,"EIA AEO2023 Cost & Performance (light water reactor, 2022$)"
+Small modular reactor,8349,106.92,3.38,6.5,0.93,6,40,yes,"EIA AEO2023 Cost & Performance (SMR, 2022$)"
+Gas combined cycle,1176,13.73,2.10,22.3,0.85,3,30,yes,"EIA AEO2023 (multi-shaft CC); fuel = 6370 Btu/kWh x $3.5/MMBtu"
+Solar PV (not firm),1448,17.16,0.0,0.0,0.24,2,30,no,"EIA AEO2023 (PV with tracking); CF from EIA fleet data"

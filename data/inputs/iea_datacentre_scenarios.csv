@@ -1,0 +1,10 @@
+scenario,year,twh,note
+Base Case,2024,415,IEA Energy and AI (2025): ~1.5% of global electricity
+Base Case,2030,945,IEA Energy and AI (2025): just under 3% of global electricity
+Base Case,2035,1200,IEA Energy and AI (2025): ~1200 TWh
+Lift-Off,2024,415,same starting point
+Lift-Off,2035,1700,IEA: above 1700 TWh in 2035
+High Efficiency,2024,415,same starting point
+High Efficiency,2035,970,IEA: ~970 TWh in 2035
+Headwinds,2024,415,same starting point
+Headwinds,2035,700,IEA: plateau at ~700 TWh
