@@ -27,6 +27,9 @@ BATTERY_FOM_PER_KWH = 45.76 / 4
 BATTERY_LIFE = 15
 ROUND_TRIP = 0.85
 
+# Average cost overrun of 180 nuclear projects: +117% (Sovacool, Gilbert & Nugent 2014; thesis ch. 4.1).
+NUCLEAR_OVERRUN = 1.17
+
 
 def crf(r, n):
     return r * (1 + r) ** n / ((1 + r) ** n - 1)
@@ -86,6 +89,21 @@ def check_lcoe_equals_breakeven(r=0.07):
         assert abs(npv_per_kw(t, lcoe(t, r), r)) < 1e-6, t.technology
 
 
+def new_nuclear_with_overrun(r=0.07):
+    """LCOE of a new large reactor if the capex ends up like the historical average (+117%).
+    Only the cost changes here; the longer build time is ignored, so this is still kind to nuclear."""
+    t = inputs("technology_costs").set_index("technology").loc["New large nuclear"].copy()
+    t["capex_usd_per_kw"] = t.capex_usd_per_kw * (1 + NUCLEAR_OVERRUN)
+    return lcoe(t, r)
+
+
+def breakeven_carbon_price(technology, r=0.07):
+    """Carbon price ($/t CO2) at which gas costs the same per MWh as `technology`.
+    In the thesis (ch. 2.2) this is the 'shadow cost' that makes the backstop competitive."""
+    s = lcoe_table(r)
+    return (s[technology] - s["Gas combined cycle"]) / GAS_T_CO2_PER_MWH
+
+
 FIRM = {"Nuclear restart", "New large nuclear", "Small modular reactor", "Gas combined cycle",
         f"Gas combined cycle + ${CARBON_PRICE}/t CO2", "Solar + batteries, 24/7 (lower bound)"}
 COLOR = {
@@ -107,6 +125,14 @@ def chart_lcoe_bars(r=0.07):
         ax.barh(i, v, color=COLOR[name] if firm else "white", edgecolor=COLOR[name],
                 hatch=None if firm else "///", linewidth=1.5, height=0.62)
         ax.text(v + 2, i, f"${v:,.0f}", va="center", fontsize=9, color=style.TEXT)
+    # what a new reactor would cost with the average historical overrun
+    i_new = list(s.index).index("New large nuclear")
+    over = new_nuclear_with_overrun(r)
+    ax.barh(i_new, over - s["New large nuclear"], left=s["New large nuclear"], color="none",
+            edgecolor=style.COLORS["Nuclear"], linestyle="--", linewidth=1, height=0.62)
+    ax.text(over + 2, i_new, f"${over:,.0f}", va="center", fontsize=9, color=style.TEXT_2)
+    style.note(ax, f"with the average overrun of past\nprojects (+{NUCLEAR_OVERRUN:.0%} capex)",
+               xy=(over - 12, i_new - 0.33), xytext=(over - 78, i_new - 2.3))
     ax.set_yticks(range(len(s)), s.index)
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", visible=True)
@@ -150,6 +176,9 @@ def run():
     check_lcoe_equals_breakeven()
     s = chart_lcoe_bars()
     t = chart_wacc_sensitivity()
+    print(f"New large nuclear with a +{NUCLEAR_OVERRUN:.0%} capex overrun: ${new_nuclear_with_overrun():.0f}/MWh")
+    for name in ("Nuclear restart", "New large nuclear"):
+        print(f"Carbon price at which gas costs as much as {name}: ${breakeven_carbon_price(name):.0f}/t CO2")
     return s.round(0), t.loc[[t.index[0], t.index[-1]]].round(0)
 
 
