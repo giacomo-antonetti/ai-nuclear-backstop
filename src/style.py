@@ -1,49 +1,42 @@
-"""Shared chart style: one palette, one look, for every figure."""
+"""Chart style shared by all the figures. Kept close to plain matplotlib on purpose."""
 import matplotlib.pyplot as plt
 
-# Fixed colour per technology, so the same source always has the same colour.
+# One colour per technology, the same in every chart.
 COLORS = {
-    "Nuclear": "#257de0",       # blue
-    "Gas": "#f47230",           # orange
-    "Wind": "#00b894",          # aqua
-    "Solar": "#f2a600",         # yellow
-    "Other": "#9c9c9c",         # neutral grey
+    "Nuclear": "#2b6ca3",
+    "Gas": "#c8553d",
+    "Wind": "#4f9d69",
+    "Solar": "#e0a526",
+    "Other": "#8a8a8a",
 }
-TEXT = "#191919"
-TEXT_2 = "#666666"
-GRID = "#e6e6e6"
+TEXT = "#222222"
+TEXT_2 = "#555555"
+GRID = "#dddddd"
 
 
 def apply():
     plt.rcParams.update({
-        "figure.dpi": 110,
-        "savefig.dpi": 200,
+        "savefig.dpi": 160,
         "savefig.bbox": "tight",
         "font.size": 10,
-        "font.family": "DejaVu Sans",
-        "axes.edgecolor": GRID,
-        "axes.labelcolor": TEXT_2,
-        "axes.titlesize": 13,
-        "axes.titleweight": "bold",
+        "axes.titlesize": 12,
         "axes.titlelocation": "left",
-        "axes.titlepad": 26,
+        "axes.titlepad": 10,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.grid": True,
         "axes.grid.axis": "y",
         "grid.color": GRID,
-        "grid.linewidth": 0.8,
-        "xtick.color": TEXT_2,
-        "ytick.color": TEXT_2,
-        "lines.linewidth": 2,
+        "grid.linestyle": ":",
         "legend.frameon": False,
     })
 
 
-def subtitle(ax, text):
-    """Grey line under the title: the 'so what' of the chart."""
-    ax.text(0, 1.025, text, transform=ax.transAxes, color=TEXT_2, fontsize=9.5, va="bottom")
+def note(ax, text, xy, xytext, **kw):
+    """A short comment with an arrow pointing at the thing I want the reader to look at."""
+    ax.annotate(text, xy=xy, xytext=xytext, fontsize=9, color=TEXT_2, style="italic",
+                arrowprops=dict(arrowstyle="->", color=TEXT_2, lw=0.8), **kw)
 
 
 def source(fig, text):
-    fig.text(0.01, -0.02, "Source: " + text, color=TEXT_2, fontsize=8, ha="left", va="top")
+    fig.text(0.01, -0.02, "Source: " + text, color=TEXT_2, fontsize=7.5, ha="left", va="top")

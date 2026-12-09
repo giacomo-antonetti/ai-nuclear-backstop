@@ -111,8 +111,7 @@ def chart_lcoe_bars(r=0.07):
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", visible=True)
     ax.set_xlabel("Levelized cost, $ per MWh (2022 dollars)")
-    ax.set_title("Restarting a closed reactor is the cheapest clean 24/7 power")
-    style.subtitle(ax, f"LCOE at a {r:.0%} cost of capital. Hatched = not available around the clock.")
+    ax.set_title(f"Cost per MWh (LCOE) at a {r:.0%} cost of capital")
     style.source(fig, "Model in src/part3_lcoe.py; inputs from US EIA AEO2023 and Constellation (Crane restart).")
     fig.savefig(FIGURES / "3a_lcoe_comparison.png")
     plt.close(fig)
@@ -123,7 +122,7 @@ def chart_wacc_sensitivity():
     rates = np.linspace(0.03, 0.12, 19)
     names = ["New large nuclear", "Small modular reactor", "Solar + batteries, 24/7 (lower bound)",
              "Gas combined cycle", "Nuclear restart"]
-    colors = {"New large nuclear": style.COLORS["Nuclear"], "Small modular reactor": "#6a4ce2",
+    colors = {"New large nuclear": style.COLORS["Nuclear"], "Small modular reactor": "#7d6aa8",
               "Solar + batteries, 24/7 (lower bound)": style.COLORS["Solar"],
               "Gas combined cycle": style.COLORS["Gas"], "Nuclear restart": style.COLORS["Wind"]}
     table = pd.DataFrame({r: lcoe_table(r) for r in rates}).T
@@ -137,8 +136,9 @@ def chart_wacc_sensitivity():
     ax.set_xlabel("Cost of capital (WACC), %")
     ax.set_ylabel("$ per MWh")
     ax.set_ylim(0, None)
-    ax.set_title("New nuclear is a bet on cheap capital")
-    style.subtitle(ax, "LCOE as the cost of capital changes. Capital-heavy plants with long builds react most.")
+    ax.axvline(7, color=style.TEXT_2, lw=0.8, ls=":")
+    ax.text(7.1, 6, "7% = the rate used in chart 3a", fontsize=8, color=style.TEXT_2)
+    ax.set_title("Same model, different cost of capital")
     style.source(fig, "Model in src/part3_lcoe.py; inputs from US EIA AEO2023.")
     fig.savefig(FIGURES / "3b_lcoe_vs_wacc.png")
     plt.close(fig)

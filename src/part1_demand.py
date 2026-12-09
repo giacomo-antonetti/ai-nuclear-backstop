@@ -46,9 +46,12 @@ def chart_scenarios():
     ax.set_ylim(0, 1900)
     ax.set_ylabel("TWh per year")
     ax.set_xticks(range(2024, 2036, 2))
-    ax.set_title("Data-centre electricity could more than double by 2030 and nearly triple by 2035")
-    style.subtitle(ax, "Global data-centre electricity consumption, IEA scenarios. Dots = published values; "
-                       "lines join them at constant growth.")
+    b = base.set_index("year").twh
+    style.note(ax, f"Base Case: x{b[2030] / b[2024]:.1f} in six years,\nthen it slows down",
+               xy=(2030, b[2030]), xytext=(2024.3, 1350))
+    ax.set_title("Global data-centre electricity use, IEA scenarios to 2035")
+    ax.text(0.99, 0.03, "dots = values published by the IEA; in between I assume constant growth",
+            transform=ax.transAxes, ha="right", fontsize=8, color=style.TEXT_2)
     style.source(fig, "IEA, Energy and AI (2025).")
     fig.savefig(FIGURES / "1a_datacentre_scenarios.png")
     plt.close(fig)
@@ -64,7 +67,7 @@ def chart_country_comparison():
     rows += [("Data centres 2024", 415), ("Data centres 2030 (IEA base)", 945)]
     rows.sort(key=lambda r: r[1])
     labels, values = zip(*rows)
-    colors = [style.COLORS["Nuclear"] if l.startswith("Data") else "#cfcfcf" for l in labels]
+    colors = [style.COLORS["Nuclear"] if l.startswith("Data") else "#c9c9c9" for l in labels]
 
     fig, ax = plt.subplots(figsize=(8, 4.4))
     ax.barh(labels, values, color=colors, height=0.62)
@@ -73,8 +76,7 @@ def chart_country_comparison():
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", visible=True)
     ax.set_xlabel("TWh per year")
-    ax.set_title("By 2030, data centres will use about as much power as Japan")
-    style.subtitle(ax, f"Global data-centre consumption vs. national electricity demand ({year})")
+    ax.set_title(f"Data centres vs the electricity demand of whole countries ({year})")
     style.source(fig, f"IEA, Energy and AI (2025); Our World in Data / Ember, electricity demand {year}.")
     fig.savefig(FIGURES / "1b_datacentres_vs_countries.png")
     plt.close(fig)

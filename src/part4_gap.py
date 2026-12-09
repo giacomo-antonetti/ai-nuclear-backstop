@@ -44,22 +44,23 @@ def chart_gap():
     delayed = nuclear_supply(deals, delayed=True)
 
     fig, ax = plt.subplots(figsize=(8, 4.8))
-    ax.fill_between(YEARS, on_time, demand, where=demand >= on_time, color="#ececec", step=None)
+    ax.fill_between(YEARS, on_time, demand, where=demand >= on_time, color="#f0f0f0", step=None)
     ax.plot(YEARS, demand, color=style.TEXT, lw=2.4)
     ax.plot(YEARS, on_time, color=style.COLORS["Nuclear"])
     ax.plot(YEARS, delayed, color=style.COLORS["Nuclear"], ls="--")
     ax.text(2035.2, demand.iloc[-1], f"Extra US data-centre demand  {demand.iloc[-1]:,.0f} TWh", va="center", fontsize=9)
     ax.text(2035.2, on_time.iloc[-1] + 8, f"New nuclear, on schedule  {on_time.iloc[-1]:,.0f} TWh", va="center", fontsize=9)
     ax.text(2035.2, delayed.iloc[-1] - 8, f"New nuclear, typical delays  {delayed.iloc[-1]:,.0f} TWh", va="center", fontsize=9)
-    mid = 2031
-    ax.text(mid, (demand[mid] + on_time[mid]) / 2, "Gap filled mostly by gas\nand renewables",
-            ha="center", va="center", fontsize=9.5, color=style.TEXT_2)
+    ax.text(2032.3, 205, "the gap: in practice\ngas and renewables",
+            ha="center", va="center", fontsize=9.5, color=style.TEXT_2, style="italic")
+    for y, dx, dy in ((2030, -1.6, 50), (2035, -3.0, 65)):
+        style.note(ax, f"{on_time[y] / demand[y]:.0%} of the extra demand",
+                   xy=(y, on_time[y] + 2), xytext=(y + dx, on_time[y] + dy))
     ax.set_xlim(2024, 2040.5)
     ax.set_xticks(range(2024, 2036, 2))
     ax.set_ylabel("TWh per year, above 2024 level")
     ax.set_ylim(0, None)
-    ax.set_title("Big Tech's nuclear deals cover a small slice of new demand")
-    style.subtitle(ax, "Growth in US data-centre demand vs. output of announced restarts, uprates and new reactors")
+    ax.set_title("The timing gap: extra US data-centre demand vs new nuclear from the deals")
     style.source(fig, "IEA Energy and AI (2025) Base Case, extended after 2030 at the global growth rate; "
                       "company announcements (data/inputs/nuclear_tech_deals.csv).")
     fig.savefig(FIGURES / "4a_timing_gap.png")
@@ -85,9 +86,11 @@ def chart_deals():
     ax.set_xlabel("MW")
     new_total = deals[deals.adds_new_supply == "yes"].mw.sum()
     old_total = deals[deals.adds_new_supply == "no"].mw.sum()
-    ax.set_title("Most announced capacity arrives after 2030")
-    style.subtitle(ax, f"Nuclear deals by Big Tech. Solid = new supply ({new_total:,} MW); "
-                       f"hatched = existing plants re-contracted ({old_total:,} MW).")
+    ax.set_title("Big Tech's nuclear deals, one by one")
+    ax.text(0.99, 0.60, f"solid = adds new supply ({new_total:,} MW in total)\n"
+                        f"hatched = plant already running ({old_total:,} MW):\n"
+                        "the power only changes buyer",
+            transform=ax.transAxes, ha="right", va="center", fontsize=8.5, color=style.TEXT_2)
     style.source(fig, "Company announcements, 2024-2026; year = expected first full year of output.")
     fig.savefig(FIGURES / "4b_nuclear_deals.png")
     plt.close(fig)
